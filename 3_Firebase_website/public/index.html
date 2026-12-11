@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFEWS — Flash Flood Early Warning System</title>
+
+<style>
+  :root{
+    --bg:#f4f8fb; --panel:#fff; --line:#e6edf3; --text:#0f2133; --muted:#6b7d8f;
+    --blue:#0a7cc1; --blue-2:#e8f4fc; --cyan:#22c5e0;
+    --green:#15803d; --green-bg:#dcfce7; --amber:#b45309; --amber-bg:#fef3c7;
+    --red:#dc2626; --red-bg:#fee2e2; --gray:#64748b; --gray-bg:#eef2f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
+  button{font:inherit;cursor:pointer}
+  .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+  /* sidebar */
+  aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;gap:10px;align-items:center;margin-bottom:22px}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff}
+  .brand b{display:block;font-size:15px}.brand small{color:var(--muted);font-size:11px}
+  .navgroup{font-size:10.5px;letter-spacing:.08em;color:#94a3b8;margin:14px 8px 6px;text-transform:uppercase}
+  nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#334155;text-decoration:none;font-size:13.5px}
+  nav a:hover{background:#f1f5f9}
+  nav a.active{background:var(--blue-2);color:var(--blue);font-weight:600}
+  nav a .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:10.5px;padding:1px 7px;font-weight:600}
+  nav svg{width:16px;height:16px;flex:none}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}
+  .side-foot .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+  .linkbtn{background:none;border:0;color:#475569;padding:8px 0;display:flex;gap:8px;align-items:center}
+  /* main */
+  main{padding:22px 28px 40px;min-width:0}
+  header{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+  header h1{font-size:20px;margin:0}
+  header .sub{color:var(--muted);font-size:12.5px}
+  header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  select,input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;color:var(--text)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.outline{border-color:var(--blue);color:var(--blue)}
+  .btn.on{background:var(--blue-2);border-color:var(--blue);color:var(--blue)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+  .who{font-size:12.5px;color:#334155}
+  .demo-tag{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .card h3{margin:0 0 2px;font-size:14.5px}
+  .card .hint{color:var(--muted);font-size:12px}
+  /* banner */
+  .banner{border-radius:10px;padding:12px 18px;color:#fff;display:flex;align-items:center;gap:12px;font-weight:600;margin-bottom:14px}
+  .banner .meta{margin-left:auto;font-weight:500;font-size:12.5px;opacity:.95}
+  .banner.Danger{background:var(--red)} .banner.Warning{background:#ea580c} .banner.Watch{background:#ca8a04} .banner.Normal{background:#16a34a}
+  .banner.Offline{background:#64748b}
+  .advice{border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:12px 16px;margin:-4px 0 14px;font-size:13px}
+  .advice.Warning{border-color:#fed7aa;background:#fff7ed}
+  .advice.Watch{border-color:#fde68a;background:#fefce8}
+  .advice b{display:block;margin-bottom:4px}.advice ul{margin:4px 0 0 18px;padding:0}.advice .np{margin-top:6px;color:#7f1d1d}
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;padding:12px 14px}
+  .stat:nth-child(2){border-top-color:#0ea5a4}.stat:nth-child(3){border-top-color:var(--cyan)}.stat:nth-child(4){border-top-color:#6366f1}
+  .stat .k{font-size:10.5px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+  .stat .v{font-size:22px;font-weight:700;color:var(--blue);margin:2px 0}
+  .stat .d{font-size:11.5px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;color:#334155}
+  .chip b{color:var(--text)}
+  .chip.warn{border-color:#fde68a;background:#fffbeb}
+  /* chart */
+  .chart-head{display:flex;align-items:flex-start;gap:10px}
+  .chart-head .seg{margin-left:auto;display:flex;gap:6px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:8px 0}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .chartwrap{position:relative;height:250px}
+  canvas{width:100%;height:100%;display:block}
+  .tip{position:absolute;pointer-events:none;background:#0f2133;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none}
+  /* tables */
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10.5px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid #f1f5f9;font-size:13px}
+  tr.click{cursor:pointer} tr.click:hover td{background:#f8fbfe}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .pill.Normal,.pill.OK{background:var(--green-bg);color:var(--green)}
+  .pill.Watch{background:#fef9c3;color:#a16207}
+  .pill.Warning{background:#ffedd5;color:#c2410c}
+  .pill.amber{background:var(--amber-bg);color:var(--amber)}
+  .pill.Danger,.pill.red{background:var(--red-bg);color:var(--red)}
+  .pill.Offline,.pill.gray{background:var(--gray-bg);color:var(--gray)}
+  .pill.Maintenance{background:#e0e7ff;color:#4338ca}
+  .banner.Maintenance{background:#4f46e5}
+  nav a[hidden]{display:none!important}
+  .notice{display:flex;gap:10px;align-items:flex-start;border:1px solid;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13.5px}
+  .notice.info{background:#eff6ff;border-color:#bfdbfe}.notice.watch{background:#fefce8;border-color:#fde68a}
+  .notice.warning{background:#fff7ed;border-color:#fed7aa}.notice.danger{background:#fef2f2;border-color:#fecaca}
+  .notice .ic{font-size:17px;line-height:1.2}.notice .t{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px;align-items:end}
+  .form-grid label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .form-grid input,.form-grid select,.form-grid textarea{width:100%}
+  textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical;min-height:60px}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.sm{padding:4px 10px;font-size:12.5px}
+  .ann-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+  .ann-row .grow{flex:1;min-width:0}
+  .pill.blue{background:var(--blue-2);color:var(--blue)}
+  .empty{color:var(--muted);text-align:center;padding:26px}
+  /* alert detail */
+  .detail{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+  .kv span:first-child{color:var(--muted)}
+  .gauge{display:flex;flex-direction:column;align-items:center;margin:6px 0 10px}
+  .gauge .val{font-size:26px;font-weight:800;margin-top:-58px}
+  .gauge small{color:var(--muted);margin-top:22px;font-size:11.5px}
+  .actions .btn{width:100%;margin-top:10px;padding:9px}
+  .back{color:var(--blue);text-decoration:none;font-size:12.5px;font-weight:600}
+  .nodes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .node-card h4{margin:0;font-size:15px}.node-card .big{font-size:24px;font-weight:700;color:var(--blue);margin:8px 0 2px}
+  .row{display:flex;gap:10px;align-items:center}
+  .view{display:none}.view.show{display:block}
+  /* stage ladder */
+  .ladder{position:relative;margin:30px 4px 8px}
+  .ladder .bar{display:flex;height:16px;border-radius:8px;overflow:hidden}
+  .ladder .seg{height:100%}
+  .ladder .marker{position:absolute;top:-28px;transform:translateX(-50%);text-align:center;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .ladder .marker:after{content:"";display:block;width:2px;height:30px;background:#0f2133;margin:2px auto 0}
+  .ladder .ticks{position:relative;height:30px;font-size:11px;color:var(--muted)}
+  .ladder .tick{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;top:4px}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+  .stage{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted)}
+  .stage b{display:block;font-size:13px;color:var(--text)}
+  .stage.crossed{border-width:2px}
+  .stage.now{box-shadow:0 0 0 3px rgba(10,124,193,.18)}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,33,51,.45);display:none;place-items:center;z-index:9}
+  .modal.show{display:grid}
+  .modal .box{background:#fff;border-radius:12px;padding:22px;width:340px}
+  .modal label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .modal input{width:100%}
+  .err{color:var(--red);font-size:12.5px;min-height:18px;margin-top:8px}
+  .toast{position:fixed;right:20px;bottom:20px;background:#0f2133;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:10}
+  .card{overflow-x:auto}                                  /* wide tables scroll inside their card */
+  .topbar,.scrim,.drawer-close{display:none}
+  @media (max-width:1200px){ main{padding:18px 18px 32px} .stages{grid-template-columns:repeat(2,1fr)} }
+
+  /* ---------- phones & tablets: hamburger + slide-in navigation drawer ---------- */
+  @media (max-width:980px){
+    :root{--ease:cubic-bezier(.22,1,.36,1)}
+    .app{display:block}
+    .topbar{display:flex;position:sticky;top:0;z-index:20;height:56px;align-items:center;gap:10px;padding:0 12px;
+      background:rgba(255,255,255,.9);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+    .topbar b{font-size:16px}
+    .topbar .tb-alerts{margin-left:auto;position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text);border:1px solid var(--line);background:#fff;text-decoration:none}
+    .topbar .tb-alerts .badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:99px;font-size:10.5px;padding:1px 6px;font-weight:700}
+    .burger{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+    .burger:active{background:var(--blue-2)}
+    .burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text);transition:transform .35s var(--ease),opacity .2s}
+    .burger span+span{margin-top:5px}
+    body.nav-open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    body.nav-open .burger span:nth-child(2){opacity:0;transform:scaleX(.2)}
+    body.nav-open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+    aside{position:fixed;top:0;left:0;bottom:0;height:100dvh;width:clamp(260px,74vw,310px);z-index:40;
+      transform:translateX(-105%);transition:transform .42s var(--ease),box-shadow .42s var(--ease);
+      overflow-y:auto;overscroll-behavior:contain;will-change:transform;border-radius:0 18px 18px 0;padding-top:16px}
+    body.nav-open aside{transform:translateX(0);box-shadow:16px 0 48px rgba(15,33,51,.22)}
+    aside.dragging{transition:none}
+    .drawer-close{display:grid;place-items:center;position:absolute;top:14px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--muted)}
+    /* menu items glide in one after another */
+    aside nav a,aside .navgroup{opacity:0;transform:translateX(-14px);transition:opacity .3s ease,transform .45s var(--ease)}
+    body.nav-open aside nav a,body.nav-open aside .navgroup{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 32ms + 90ms)}
+    nav a{padding:11px 12px;font-size:15px}
+
+    .scrim{display:block;position:fixed;inset:0;z-index:30;background:rgba(15,33,51,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+      opacity:0;pointer-events:none;transition:opacity .38s ease}
+    body.nav-open .scrim{opacity:1;pointer-events:auto}
+    body.nav-open{overflow:hidden}
+    main{transition:transform .42s var(--ease),filter .42s ease}
+    body.nav-open main{transform:translateX(26px);filter:saturate(.8)}
+
+    header{flex-wrap:wrap} header .right{margin-left:0;width:100%;flex-wrap:wrap}
+    .stats{grid-template-columns:repeat(2,1fr)} .detail{grid-template-columns:1fr}
+    .banner{flex-wrap:wrap} .banner .meta{margin-left:0}
+  }
+
+  /* ---------- small phones ---------- */
+  @media (max-width:600px){
+    main{padding:14px 12px 28px}
+    header{margin-bottom:12px} header h1{font-size:18px}
+    header .right{gap:8px} header .right select{flex:1 1 100%} .who{display:none}
+    .card{padding:14px;border-radius:14px}
+    .banner{padding:12px 14px;font-size:14px;border-radius:12px}
+    .stats{gap:10px} .stat{padding:10px 12px} .stat .v{font-size:19px}
+    .chips{gap:6px} .chip{font-size:11.5px}
+    .stages{grid-template-columns:1fr}
+    .ladder .tick{font-size:10px}
+    .chart-head{flex-wrap:wrap} .chart-head .seg{margin-left:0;width:100%} .chart-head .seg .btn{flex:1}
+    .chartwrap{height:210px}
+    td,th{padding:8px 8px;font-size:12.5px}
+    .nodes-grid{grid-template-columns:1fr}
+    .row{flex-wrap:wrap}
+    .modal .box{width:92vw}
+    .toast{left:12px;right:12px;bottom:12px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="burger" id="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="logo" style="width:30px;height:30px;border-radius:8px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3v6"/></svg></div>
+  <b>FFEWS</b>
+  <a href="#alerts" class="tb-alerts" aria-label="Alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg><span class="badge" id="tbBadge" hidden>0</span></a>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <aside id="drawer">
+    <button class="drawer-close" id="drawerClose" aria-label="Close menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3v6"/></svg></div>
+      <div><b>FFEWS</b><small>Flash Flood Warning System</small></div>
+    </div>
+    <div class="navgroup">Monitoring</div>
+    <nav>
+      <a href="#dashboard" data-v="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="#nodes" data-v="nodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>River Nodes</a>
+      <a href="#alerts" data-v="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"/></svg>Alerts<span class="badge" id="alertBadge" hidden>0</span></a>
+    </nav>
+    <div class="navgroup">Analytics</div>
+    <nav>
+      <a href="#reports" data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+      <a href="#health" data-v="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Device Health</a>
+    </nav>
+    <div class="navgroup">Account</div>
+    <nav>
+      <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+      <a href="#control" data-v="control" id="navControl" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Control Room</a>
+    </nav>
+    <div class="side-foot">
+      <div id="sysState"><span class="dot"></span>Connecting…</div>
+      <button class="linkbtn" id="authBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Operator log in</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <div class="sub" id="subtitle">Live monitoring</div>
+      </div>
+      <div class="right">
+        <span class="demo-tag" id="demoTag" hidden>DEMO DATA</span>
+        <select id="nodeSel" title="Select river node"></select>
+        <button class="btn" id="notifyBtn" title="Browser notification + sound when a node turns Warning/Danger">🔔 Enable alerts</button>
+        <div class="who" id="whoName">Public view</div>
+        <div class="avatar" id="avatar">P</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="v-dashboard">
+      <div id="notices"></div>
+      <div class="banner Normal" id="banner"><span id="bannerText">Loading…</span><span class="meta" id="bannerMeta"></span></div>
+      <div class="advice" id="advice" hidden></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Water stage</div><div class="v" id="sLevel">—</div><div class="d" id="sLevelD">&nbsp;</div></div>
+        <div class="stat"><div class="k">Flow rate</div><div class="v" id="sFlow">—</div><div class="d" id="sFlowD">&nbsp;</div></div>
+        <div class="stat"><div class="k">Rain intensity</div><div class="v" id="sRain">—</div><div class="d" id="sRainD">&nbsp;</div></div>
+        <div class="stat"><div class="k">Soil saturation</div><div class="v" id="sSoil">—</div><div class="d" id="sSoilD">&nbsp;</div></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="card">
+        <div class="row"><h3>Flood Stages</h3><span class="hint" style="margin-left:auto" id="stageNext"></span></div>
+        <div class="hint">Each stage switches on when the water level (or a fast rise) crosses its threshold.</div>
+        <div class="ladder" id="ladder"></div>
+        <div class="stages" id="stages"></div>
+      </div>
+      <div class="card">
+        <div class="chart-head">
+          <div><h3 id="chartTitle">Water Stage vs Rainfall — Last 30 Minutes</h3><div class="hint">Combined view across the two most recent driving factors</div></div>
+          <div class="seg" id="rangeSeg">
+            <button class="btn on" data-r="30m">30 min</button><button class="btn" data-r="6h">6 hr</button><button class="btn" data-r="24h">24 hr</button>
+          </div>
+        </div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Water stage (cm)</span><span><i style="background:var(--cyan)"></i>Rainfall intensity (%)</span><span><i style="background:#ca8a04;height:2px;vertical-align:3px"></i>Watch</span><span><i style="background:#ea580c;height:2px;vertical-align:3px"></i>Warning</span><span><i style="background:var(--red);height:2px;vertical-align:3px"></i>Danger</span></div>
+        <div class="chartwrap"><canvas id="chart"></canvas><div class="tip" id="tip"></div></div>
+      </div>
+      <div class="card">
+        <h3>All Node Status</h3>
+        <table><thead><tr><th>Node</th><th>River</th><th>Status</th><th>Water stage</th><th>Power</th><th>Last seen</th></tr></thead><tbody id="nodeTable"></tbody></table>
+      </div>
+    </section>
+
+    <!-- NODES -->
+    <section class="view" id="v-nodes"><div class="nodes-grid" id="nodesGrid"></div></section>
+
+    <!-- ALERTS -->
+    <section class="view" id="v-alerts">
+      <div class="card">
+        <div class="row"><h3>Alert History</h3><span class="hint" style="margin-left:auto">Click an alert for the full sensor breakdown</span></div>
+        <table><thead><tr><th>Time</th><th>Node</th><th>Level</th><th>Confidence</th><th>Water stage</th><th>Reason</th><th>Status</th></tr></thead><tbody id="alertTable"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ALERT DETAIL -->
+    <section class="view" id="v-alert">
+      <a href="#alerts" class="back">← Back to Alerts</a>
+      <div class="card" style="margin-top:10px" id="alertDetail"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="v-reports">
+      <div class="card">
+        <div class="row"><h3>Weekly Summary</h3>
+          <div style="margin-left:auto" class="row"><button class="btn outline" id="csvWeekly">Export CSV</button><button class="btn" id="csvRaw" title="All readings of the selected node, last 24 h — useful for model training">Raw readings (24 h) CSV</button></div></div>
+        <div class="hint" style="margin-bottom:8px">Peak water stage and alert count per node per day, last 7 days</div>
+        <table><thead><tr><th>Date</th><th>Node</th><th>Peak stage</th><th>Avg rainfall</th><th>Watch</th><th>Warnings</th><th>Dangers</th></tr></thead><tbody id="reportTable"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- HEALTH -->
+    <section class="view" id="v-health">
+      <div class="card">
+        <h3>Device Health</h3><div class="hint" style="margin-bottom:8px">Hardware status, firmware and connectivity. Nodes upload every 30 s when Normal (faster in Watch / Warning / Danger, instantly on any change); a node is Offline after about 2.5 missed uploads.</div>
+        <table><thead><tr><th>Node</th><th>Power</th><th>Firmware</th><th>Signal</th><th>Uptime</th><th>Buffered</th><th>Uploads ok / failed</th><th>Last seen</th><th>Status</th></tr></thead><tbody id="healthTable"></tbody></table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-control">
+      <div id="controlLocked" class="card"><h3>Operators only</h3><div class="hint">Log in with an operator account (sidebar → Operator log in) to post announcements, issue alerts, set maintenance and add nodes.</div></div>
+      <div id="controlBody" hidden>
+        <div class="card">
+          <h3>📣 Public announcement</h3><div class="hint">Shown at the top of the dashboard on every screen, phone or computer. Warning / Danger announcements also notify everyone who pressed “Enable alerts”.</div>
+          <div class="form-grid">
+            <div style="grid-column:1/-1"><label>Message</label><textarea id="annText" maxlength="300" placeholder="e.g. Road to Lower Village closed by landslide. Use the school route."></textarea></div>
+            <div><label>Severity</label><select id="annLevel"><option value="info">Info</option><option value="watch">Watch</option><option value="warning">Warning</option><option value="danger">Danger</option></select></div>
+            <div><label>For</label><select id="annNode"></select></div>
+            <div><label>Show for</label><select id="annExp"><option value="3600000">1 hour</option><option value="21600000" selected>6 hours</option><option value="86400000">24 hours</option><option value="259200000">3 days</option><option value="0">Until removed</option></select></div>
+            <div><button class="btn primary" id="annPost" style="width:100%">Post announcement</button><button class="btn" id="annCancel" style="width:100%;margin-top:6px" hidden>Cancel edit</button></div>
+          </div>
+          <div id="annList" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h3>🚨 Issue a manual alert</h3><div class="hint">For danger the sensors cannot see yet — e.g. a call from villagers upstream or a landslide dam. It appears in the alert history (marked “issued by operator”), at the top of the dashboard, and notifies everyone who pressed “Enable alerts”.</div>
+          <div class="form-grid">
+            <div><label>Node</label><select id="maNode"></select></div>
+            <div><label>Level</label><select id="maLevel"><option value="1">Watch</option><option value="2" selected>Warning</option><option value="3">Danger</option></select></div>
+            <div style="grid-column:1/-1"><label>Message (required)</label><input id="maMsg" maxlength="200" placeholder="e.g. Upstream villagers report a sudden surge"></div>
+            <div><button class="btn danger" id="maSend" style="width:100%">Issue alert</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🛠 Node maintenance</h3><div class="hint">A node in maintenance shows “Maintenance” instead of Offline or a false alarm while you work on it.</div>
+          <div id="maintTable"></div>
+        </div>
+        <div class="card">
+          <h3>➕ Add a river node</h3><div class="hint">Creates the node's record. To let a new ESP32 upload, also add its account UID under /devices in the Firebase console.</div>
+          <div class="form-grid">
+            <div><label>Node number</label><input id="nnNum" type="number" min="1" max="99" placeholder="e.g. 2"></div>
+            <div><label>Name</label><input id="nnName" maxlength="40" placeholder="Node 02"></div>
+            <div><label>River</label><input id="nnRiver" maxlength="40" placeholder="Trishuli"></div>
+            <div><label>Location</label><input id="nnLoc" maxlength="80" placeholder="Betrawati bridge"></div>
+            <div><label>Latitude</label><input id="nnLat" type="number" step="0.0001"></div>
+            <div><label>Longitude</label><input id="nnLng" type="number" step="0.0001"></div>
+            <div><label>Watch (cm)</label><input id="nnW1" type="number" step="0.1" value="1"></div>
+            <div><label>Warning (cm)</label><input id="nnW2" type="number" step="0.1" value="3"></div>
+            <div><label>Danger (cm)</label><input id="nnW3" type="number" step="0.1" value="5"></div>
+            <div><button class="btn primary" id="nnAdd" style="width:100%">Add node</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-settings">
+      <div class="card"><h3>Connection</h3><div id="connInfo"></div></div>
+      <div class="card"><h3>Evacuation points</h3><div class="hint">Shown as an "Evacuation route" button in the safety advice on the dashboard (Watch, Warning, Danger). Pick a safe place on higher ground (school, temple, ward office) and copy its latitude / longitude from Google Maps (right-click → the numbers). Only operators can edit.</div><div id="evacEdit"></div></div>
+      <div class="card"><h3>Node thresholds</h3><div class="hint">These are display values for the dashboard. The ESP32 uses the thresholds in its config.py, so keep the two the same. Only operators can edit.</div><div id="nodeEdit"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="loginModal"><div class="box">
+  <h3 style="margin:0">Operator log in</h3>
+  <div class="hint">The public can view everything without logging in. Operators log in to acknowledge alerts.</div>
+  <label>Email</label><input id="lEmail" type="email" autocomplete="username">
+  <label>Password</label><input id="lPass" type="password" autocomplete="current-password">
+  <div class="err" id="lErr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="lCancel">Cancel</button><button class="btn primary" id="lGo">Log in</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// =====================================================================
+//  Firebase configuration (web config is public by design; security
+//  comes from database.rules.json, not from hiding this key).
+// =====================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCPwpeswFZuuapORRGOrc-5nnkdC5Zs6Sk",
+  authDomain: "flash-flood-detection-system.firebaseapp.com",
+  databaseURL: "https://flash-flood-detection-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "flash-flood-detection-system",
+};
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+// The node uploads every 30 s when Normal, 15 s in Watch, 7 s in Warning, 5 s in Danger
+// (and instantly on any stage change). Offline = about 2.5 missed uploads.
+const OFFLINE_AFTER_MS = [30000, 30000, 30000, 30000];   // board uploads every 10 s -> Offline after 3 missed uploads
+const STAGES = ["Normal", "Watch", "Warning", "Danger"];
+const STAGE_COLOR = ["#16a34a", "#ca8a04", "#ea580c", "#dc2626"];
+// Plain-language alert reasons
+const alertReason = a => a.source === "operator" ? "Operator: " + (a.message || "manual alert") : reasonText(a.reason);
+const activeAnnouncements = nodeId => Object.entries(S.announcements).map(([id,a]) => ({id, ...a}))
+  .filter(a => (!a.expires || a.expires > now()) && (!nodeId || !a.node || a.node === "all" || a.node === nodeId)).sort((a,b) => b.at - a.at);
+const REASONS = {CLEAR:"Conditions stable", NORMAL:"Conditions stable", LEVEL:"Water level above threshold", RISE:"Rapid stage rise",
+  "RAIN+FLOW":"Heavy rain and rising flow", DT:"Decision Tree classification", US_FAULT:"Water sensor needs checking",
+  "US_FAULT+WATER":"Sensor fault while water is detected"};
+const reasonText = r => { if(!r) return "—"; const base = r.replace(/^(FLOOR_|DT_UP_|DT_DOWN_|HOLDING_)/, "");
+  if(r === "OPERATOR") return "Issued by operator";
+  return (r.startsWith("FLOOR_") ? "Confirmed by sensors — " : "") + (REASONS[base] || (r.startsWith("HOLDING_") ? "Holding stage until levels settle" : base.replace(/_/g," ").toLowerCase())); };
+const RANGES = {"30m": 30*60e3, "6h": 6*3600e3, "24h": 24*3600e3};
+const RANGE_TITLE = {"30m":"Last 30 Minutes","6h":"Last 6 Hours","24h":"Last 24 Hours"};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtT = ms => ms ? new Date(ms).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "—";
+const fmtDT = ms => { if(!ms) return "—"; const d=new Date(ms), t=new Date();
+  return (d.toDateString()===t.toDateString() ? "Today" : d.toLocaleDateString([], {month:"short", day:"numeric"})) + ", " + fmtT(ms); };
+const ago = ms => { if(!ms) return "never"; const s=Math.max(0, Math.round((now()-ms)/1000));
+  return s<60 ? s+"s ago" : s<3600 ? Math.round(s/60)+" min ago" : Math.round(s/3600)+" h ago"; };
+const nodeLabel = id => { const m=/node(\d+)/.exec(id||""); return m ? "Node "+m[1] : id; };
+const rainLabel = p => p==null ? "—" : p<5 ? "None" : p<30 ? "Light" : p<60 ? "Moderate" : "High";
+const num = (v, d=1) => v==null || isNaN(v) ? "—" : (+v).toFixed(d).replace(/\.0+$/, "");
+
+const S = {
+  mode: "firebase", nodes:{}, live:{}, health:{}, alerts:{}, announcements:{}, series:[], sel:null, range:"30m",
+  user:null, isAdmin:false, connected:false, offset:0, notify:false, prev:{}, view:"dashboard", alertId:null,
+};
+const now = () => Date.now() + S.offset;
+let FB = null;                       // firebase handles {db, auth, m:{...}}
+let seriesUnsub = null;
+
+// ---------------------------------------------------------------------
+//  Derived state
+// ---------------------------------------------------------------------
+function nodeIds(){ return [...new Set([...Object.keys(S.nodes), ...Object.keys(S.live)])].sort(); }
+function lastSeen(id){ return Math.max(S.health[id]?.last_seen || 0, S.live[id]?.ts || 0) || null; }
+function nodeStatus(id){
+  if(S.nodes[id]?.maintenance) return "Maintenance";
+  const l = S.live[id]; if(!l) return "Offline";
+  const seen = lastSeen(id); if(!seen || now()-seen > OFFLINE_AFTER_MS[l.status_code||0]) return "Offline";
+  return l.status || "Normal";
+}
+function meta(id){ return S.nodes[id] || {name:nodeLabel(id), river:"—"}; }
+function openAlerts(){ return Object.values(S.alerts).filter(a => a.level_code>=2 && !a.ack); }
+
+// ---------------------------------------------------------------------
+//  Rendering
+// ---------------------------------------------------------------------
+function render(){
+  const ids = nodeIds();
+  if(!S.sel || !ids.includes(S.sel)){
+    // prefer the most severe node
+    S.sel = ids.slice().sort((a,b)=> (S.live[b]?.status_code||0)-(S.live[a]?.status_code||0))[0] || null;
+    if(S.sel) subscribeSeries();
+  }
+  const sel = $("nodeSel"), want = ids.map(id=>`<option value="${esc(id)}">${esc(nodeLabel(id))} — ${esc(meta(id).river)}</option>`).join("");
+  if(sel.dataset.h !== want){ sel.innerHTML = want; sel.dataset.h = want; }
+  if(S.sel) sel.value = S.sel;
+
+  const open = openAlerts().length;
+  $("alertBadge").hidden = !open; $("alertBadge").textContent = open;
+  $("tbBadge").hidden = !open; $("tbBadge").textContent = open;
+  const offline = ids.filter(id => nodeStatus(id)==="Offline").length;
+  $("sysState").innerHTML = !S.connected && S.mode==="firebase"
+    ? `<span class="dot" style="background:var(--amber)"></span>Reconnecting to cloud…`
+    : offline ? `<span class="dot" style="background:var(--red)"></span>${offline} node${offline>1?"s":""} not reporting`
+    : ids.length ? `<span class="dot"></span>All systems reporting` : `<span class="dot" style="background:var(--gray)"></span>Waiting for node data`;
+
+  const v = S.view;
+  if(v==="dashboard") renderDashboard();
+  if(v==="nodes") renderNodes();
+  if(v==="alerts") renderAlerts();
+  if(v==="alert") renderAlertDetail();
+  if(v==="health") renderHealth();
+  if(v==="settings") renderSettings();
+  if(v==="control") renderControl();
+  $("navControl").hidden = !S.isAdmin;
+  renderHeader();
+}
+
+function renderHeader(){
+  const titles = {dashboard:"Dashboard", nodes:"River Nodes", alerts:"Alerts", alert:"Alert Detail", reports:"Reports", health:"Device Health", settings:"Settings", control:"Control Room"};
+  const subs = {nodes:"All monitoring points", alerts:"Warning and Danger events", alert:"Full sensor breakdown for the event", reports:"Weekly analytics", health:"Hardware status and firmware", settings:"Connection and thresholds", control:"Operator tools — announcements, manual alerts, maintenance, nodes"};
+  let t = titles[S.view];
+  if(S.view==="dashboard" && S.sel) t += ` — ${meta(S.sel).river} ${nodeLabel(S.sel)}`;
+  $("title").textContent = t;
+  const seen = S.sel ? lastSeen(S.sel) : null;
+  $("subtitle").textContent = S.view==="dashboard" ? `Live monitoring · Last synced ${ago(seen)}` : subs[S.view];
+}
+
+function renderNotices(id){
+  const icon = {info:"ℹ️", watch:"👀", warning:"⚠️", danger:"🚨"};
+  const anns = activeAnnouncements(id).map(a => `<div class="notice ${esc(a.level)}"><span class="ic">${icon[a.level]||"📣"}</span>
+    <div><b>Announcement</b> — ${esc(a.text)}<span class="t">Operator · ${fmtDT(a.at)}${a.node && a.node!=="all" ? " · " + esc(nodeLabel(a.node)) : ""}${a.expires ? " · until " + fmtDT(a.expires) : ""}</span></div></div>`);
+  const ops = Object.values(S.alerts).filter(a => a.source==="operator" && a.node===id && !a.ack && now()-a.ts < 3*3600e3).sort((a,b)=>b.ts-a.ts)
+    .map(a => `<div class="notice ${["info","watch","warning","danger"][a.level_code]}"><span class="ic">🚨</span>
+    <div><b>Operator alert: ${esc(a.level)}</b> — ${esc(a.message||"")}<span class="t">${esc(nodeLabel(a.node))} · ${fmtDT(a.ts)}</span></div></div>`);
+  const html = ops.concat(anns).join("");
+  if($("notices").dataset.h !== html){ $("notices").innerHTML = html; $("notices").dataset.h = html; }
+}
+
+function renderDashboard(){
+  const id = S.sel, l = id && S.live[id], m = id ? meta(id) : {};
+  const st = id ? nodeStatus(id) : "Offline";
+  const b = $("banner"); b.className = "banner " + st;
+  const name = id ? nodeLabel(id) : "—";
+  const lastAlert = Object.values(S.alerts).filter(a=>a.node===id && a.level===st).sort((a,b)=>b.ts-a.ts)[0];
+  renderNotices(id);
+  $("bannerText").textContent = !id ? "No river node has reported yet"
+    : st==="Maintenance" ? `🛠 ${name} is under maintenance — ${m.maintenance_note || "readings may be unreliable"}`
+    : st==="Danger" ? `⚠ DANGER — Flash flood risk detected at ${name}`
+    : st==="Warning" ? `⚠ WARNING — Water rising fast at ${name}, be ready to move`
+    : st==="Watch" ? `● WATCH — Water level above normal at ${name}, keep an eye on the river`
+    : st==="Offline" ? `${name} is not reporting — last data ${ago(lastSeen(id))}`
+    : `✓ NORMAL — ${name} (${m.river}) is within safe levels`;
+  $("bannerMeta").textContent = l && st!=="Offline" && st!=="Maintenance" ? `Confidence ${num(l.confidence*100,1)}%` + (lastAlert && st!=="Normal" ? ` · Triggered ${fmtT(lastAlert.ts)}` : "") : "";
+
+  const adv = $("advice");
+  if(st==="Danger" || st==="Warning" || st==="Watch"){
+    adv.hidden = false; adv.className = "advice " + st;
+    const evac = m.safe_lat!=null ? `<a class="btn primary" style="display:inline-block;margin-top:10px;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+m.safe_lat},${+m.safe_lng}&travelmode=walking">🧭 Evacuation route — ${esc(m.safe_name || "safe point")}</a>` : "";
+    adv.innerHTML = st==="Danger"
+      ? `<b>What to do now</b><ul><li>Move away from the river bank and bridges immediately — go to higher ground.</li><li>Do not cross flowing water on foot or by vehicle.</li><li>Help children, elderly and disabled neighbours; follow ward / police instructions.</li></ul><div class="np">खतरा: बाढीको उच्च जोखिम। तुरुन्तै नदी किनारबाट टाढा अग्लो सुरक्षित स्थानमा जानुहोस्।</div>`
+      : st==="Warning"
+      ? `<b>Get ready to move</b><ul><li>Keep away from the river edge; do not let children near the water.</li><li>Pack documents, medicine, phone charger; know your route to higher ground.</li><li>Be ready to leave the moment the siren sounds.</li></ul><div class="np">चेतावनी: नदीको पानी छिटो बढ्दैछ। नदी किनारबाट टाढा रहनुहोस् र सुरक्षित स्थानमा जान तयार रहनुहोस्।</div>`
+      : `<b>Stay informed</b><ul><li>The river is above its normal level. No action is needed yet.</li><li>Keep this page or the alerts on, and avoid the river bank.</li></ul><div class="np">सतर्कता: नदीको सतह सामान्यभन्दा माथि छ। ध्यान दिनुहोस्।</div>`;
+    adv.innerHTML += evac;
+  } else adv.hidden = true;
+
+  if(l){
+    const rr = l.rate_of_rise_cm_s;
+    $("sLevel").textContent = num(l.water_level_cm,1) + " cm";
+    $("sLevelD").textContent = rr==null ? "" : (rr===0 ? "Steady" : `${rr>0?"▲ Rising":"▼ Falling"} ${num(Math.abs(rr),2)} cm/s`);
+    $("sFlow").textContent = num(l.flow_l_min,1) + " L/min";
+    $("sFlowD").textContent = l.flow_l_min>0 ? "Water moving through the channel" : "No measurable flow";
+    $("sRain").textContent = rainLabel(l.rain_pct);
+    $("sRainD").textContent = `${l.rain_pct ?? "—"}% wet · raw ${l.rainfall_raw ?? "—"}`;
+    $("sSoil").textContent = (l.soil_pct ?? "—") + "%";
+    $("sSoilD").textContent = (l.soil_pct>=85 ? "▲ Near saturation limit · " : "") + `raw ${l.soil_moisture_raw ?? "—"}`;
+    const chips = [
+      `<span class="chip">Rate of rise <b>${l.rate_of_rise_cm_s>=0?"+":""}${num(l.rate_of_rise_cm_s,3)} cm/s</b></span>`,
+      `<span class="chip">Contact sensor <b>${l.contact_water ? "Water detected" : "Dry"}</b></span>`,
+      `<span class="chip">Decision <b>${esc(reasonText(l.reason))}</b></span>`,
+      l.fault ? `<span class="chip warn">Sensor check <b>${esc(l.fault)}</b></span>` : "",
+      m.location ? `<span class="chip">Location <b>${esc(m.location)}</b></span>` : "",
+    ];
+    $("chips").innerHTML = chips.join("");
+  } else {
+    ["sLevel","sFlow","sRain","sSoil"].forEach(k=>$(k).textContent="—");
+    ["sLevelD","sFlowD","sRainD","sSoilD"].forEach(k=>$(k).innerHTML="&nbsp;");
+    $("chips").innerHTML = "";
+  }
+  renderLadder(id, l, m, st);
+  $("chartTitle").textContent = "Water Stage vs Rainfall — " + RANGE_TITLE[S.range];
+  drawChart();
+
+  const ids = nodeIds();
+  $("nodeTable").innerHTML = ids.length ? ids.map(n => {
+    const s = nodeStatus(n), h = S.health[n] || {};
+    return `<tr class="click" data-node="${esc(n)}"><td>${esc(nodeLabel(n))}</td><td>${esc(meta(n).river)}</td><td><span class="pill ${s}">${s}</span></td>
+      <td>${num(S.live[n]?.water_level_cm,1)} cm</td><td>${h.battery_pct!=null ? h.battery_pct+"%" : esc(h.power||"—")}</td><td>${ago(lastSeen(n))}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">No nodes yet. Power the ESP32 and check the Serial Monitor for “upload” messages.</td></tr>`;
+}
+
+// ---- 4-stage ladder: where the water is, which thresholds were crossed ----
+function thresholds(m){ return [m.watch_level_cm, m.warning_level_cm, m.danger_level_cm].map(v => v==null ? null : +v); }
+function renderLadder(id, l, m, st){
+  const th = thresholds(m||{}), lvl = l?.water_level_cm;
+  if(!id || th.some(v => v==null)){ $("ladder").innerHTML = `<div class="hint">Set Watch / Warning / Danger levels for this node in Settings.</div>`; $("stages").innerHTML=""; $("stageNext").textContent=""; return; }
+  const max = Math.max(th[2]*1.4, (lvl||0)*1.05, m.baseline_cm ? Math.min(m.baseline_cm, th[2]*2) : 0);
+  const edges = [0, ...th, max], pct = v => Math.min(100, Math.max(0, v/max*100));
+  const cur = l?.status_code ?? 0;
+  $("ladder").innerHTML = `<div class="bar">${STAGES.map((s,i)=>`<div class="seg" style="width:${pct(edges[i+1])-pct(edges[i])}%;background:${STAGE_COLOR[i]};opacity:${i<=cur?1:.28}"></div>`).join("")}</div>
+    ${lvl!=null ? `<div class="marker" style="left:${pct(lvl)}%">${num(lvl,1)} cm</div>` : ""}
+    <div class="ticks">${th.map((v,i)=>`<div class="tick" style="left:${pct(v)}%">${STAGES[i+1]} ${num(v,1)} cm</div>`).join("")}</div>`;
+  const today = new Date().toDateString();
+  $("stages").innerHTML = STAGES.map((s,i) => {
+    const crossed = i===0 || (lvl!=null && lvl >= th[i-1]) || cur >= i;
+    const at = Object.values(S.alerts).filter(a => a.node===id && a.level_code===i && new Date(a.ts).toDateString()===today).sort((a,b)=>b.ts-a.ts)[0];
+    const range = i===0 ? `below ${num(th[0],1)} cm` : i===3 ? `${num(th[2],1)} cm and above` : `${num(th[i-1],1)} – ${num(th[i],1)} cm`;
+    const action = ["Green LED, no action", "Yellow LED blinking, keep watching", "Yellow LED + beep, get ready", "Red LED + siren, evacuate"][i];
+    return `<div class="stage ${crossed && i?"crossed":""} ${cur===i?"now":""}" style="${crossed?`border-color:${STAGE_COLOR[i]}`:""}">
+      <b style="color:${STAGE_COLOR[i]}">${i}. ${s}${cur===i?" — NOW":""}</b>${range}<br>${action}${at ? `<br>Crossed today at ${fmtT(at.ts)}` : ""}</div>`;
+  }).join("");
+  const next = th.findIndex(v => lvl==null || lvl < v);
+  $("stageNext").textContent = lvl==null ? "" : next<0 ? "All stages crossed" : `Next: ${STAGES[next+1]} at ${num(th[next],1)} cm — ${num(th[next]-lvl,1)} cm to go`;
+}
+
+// ---- chart (grouped bars, dual axis) ----
+let chartBuckets = [];
+function drawChart(){
+  const c = $("chart"), dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if(!W) return;
+  c.width = W*dpr; c.height = H*dpr;
+  const g = c.getContext("2d"); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+  const span = RANGES[S.range], nB = S.range==="30m" ? 15 : 24, step = span/nB, end = now(), start = end-span;
+  const b = Array.from({length:nB}, (_,i)=>({t:start+i*step, lvl:null, rs:0, rn:0}));
+  for(const p of S.series){ if(p.t<start || p.t>end) continue; const k=Math.min(nB-1, Math.floor((p.t-start)/step)), x=b[k];
+    x.lvl = Math.max(x.lvl ?? 0, p.lvl ?? 0); if(p.rain!=null){x.rs+=p.rain; x.rn++;} }
+  b.forEach(x => x.rain = x.rn ? x.rs/x.rn : null);
+  chartBuckets = b;
+  const L=44, R=40, T=10, B=26, pw=W-L-R, ph=H-T-B;
+  const thr = S.sel ? thresholds(S.nodes[S.sel]||{}) : [null,null,null], danger = thr[2];
+  const maxL = Math.max(1, danger ? danger*1.2 : 0, ...b.map(x=>x.lvl||0)) * 1.1;
+  g.font = "11px system-ui"; g.fillStyle = "#94a3b8"; g.strokeStyle = "#eef2f6"; g.lineWidth = 1;
+  for(let i=0;i<=4;i++){ const y=T+ph-ph*i/4; g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke();
+    g.textAlign="right"; g.fillText(num(maxL*i/4, maxL<10?1:0), L-6, y+4); g.textAlign="left"; g.fillText((25*i)+"%", W-R+6, y+4); }
+  const gw = pw/nB, bw = Math.max(3, gw*0.36);
+  b.forEach((x,i)=>{ const x0 = L+i*gw + (gw-2*bw)/2;
+    if(x.lvl!=null){ const h=ph*x.lvl/maxL; g.fillStyle="#0a7cc1"; g.fillRect(x0, T+ph-h, bw, h); }
+    if(x.rain!=null){ const h=ph*x.rain/100; g.fillStyle="#22c5e0"; g.fillRect(x0+bw, T+ph-h, bw, h); }
+    if(i % (nB>15?4:3) === 0){ g.fillStyle="#94a3b8"; g.textAlign="center"; g.fillText(fmtT(x.t), L+i*gw+gw/2, H-8); }
+  });
+  thr.forEach((v,i)=>{ if(v==null || v>maxL) return; const y=T+ph-ph*v/maxL; g.strokeStyle=STAGE_COLOR[i+1]; g.setLineDash([5,4]); g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.setLineDash([]); });
+  if(!S.series.length){ g.fillStyle="#94a3b8"; g.textAlign="center"; g.fillText("No readings in this period yet", L+pw/2, T+ph/2); }
+}
+$("chart").addEventListener("mousemove", e => {
+  const c=$("chart"), r=c.getBoundingClientRect(), L=44, R=40, nB=chartBuckets.length; if(!nB) return;
+  const i = Math.floor((e.clientX-r.left-L)/((r.width-L-R)/nB)), x = chartBuckets[i], tip=$("tip");
+  if(!x || (x.lvl==null && x.rain==null)){ tip.style.display="none"; return; }
+  tip.innerHTML = `${fmtT(x.t)}<br>Water stage: <b>${num(x.lvl,1)} cm</b><br>Rainfall: <b>${x.rain==null?"—":Math.round(x.rain)+"%"}</b>`;
+  tip.style.display="block"; tip.style.left=Math.min(e.clientX-r.left+12, r.width-150)+"px"; tip.style.top=(e.clientY-r.top-10)+"px";
+});
+$("chart").addEventListener("mouseleave", ()=> $("tip").style.display="none");
+
+function renderNodes(){
+  const ids = nodeIds();
+  $("nodesGrid").innerHTML = ids.length ? ids.map(id => { const m=meta(id), l=S.live[id]||{}, s=nodeStatus(id);
+    return `<div class="card node-card"><div class="row"><h4>${esc(nodeLabel(id))}</h4><span class="pill ${s}" style="margin-left:auto">${s}</span></div>
+      <div class="hint">${esc(m.river)}${m.location? " · "+esc(m.location):""}</div>
+      <div class="big">${num(l.water_level_cm,1)} cm</div>
+      <div class="hint">Watch ${num(m.watch_level_cm)} · Warning ${num(m.warning_level_cm)} · Danger ${num(m.danger_level_cm)} cm</div>
+      <div class="kv"><span>Rain / Soil</span><span>${rainLabel(l.rain_pct)} / ${l.soil_pct ?? "—"}%</span></div>
+      <div class="kv"><span>Flow</span><span>${num(l.flow_l_min,1)} L/min</span></div>
+      <div class="kv"><span>Last seen</span><span>${ago(lastSeen(id))}</span></div>
+      <div class="kv"><span>Evacuation point</span><span>${m.safe_lat!=null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+m.safe_lat},${+m.safe_lng}&travelmode=walking">${esc(m.safe_name||"Route")}</a>` : "not set"}</span></div>
+      ${m.lat!=null ? `<div class="kv"><span>Coordinates</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+m.lat}&mlon=${+m.lng}#map=14/${+m.lat}/${+m.lng}">${num(m.lat,2)}°N, ${num(m.lng,2)}°E</a></div>`:""}
+      <button class="btn outline" style="margin-top:10px;width:100%" data-open="${esc(id)}">Open dashboard</button></div>`; }).join("")
+    : `<div class="card empty">No nodes yet.</div>`;
+}
+
+function sortedAlerts(){ return Object.entries(S.alerts).map(([id,a])=>({id,...a})).sort((a,b)=>b.ts-a.ts); }
+function renderAlerts(){
+  const list = sortedAlerts();
+  $("alertTable").innerHTML = list.length ? list.map(a => `<tr class="click" data-alert="${esc(a.id)}"><td>${fmtDT(a.ts)}</td><td>${esc(nodeLabel(a.node))} · ${esc(meta(a.node).river)}</td>
+    <td><span class="pill ${esc(a.level)}">${esc(a.level)}</span></td><td>${num((a.confidence||0)*100,1)}%</td><td>${num(a.water_level_cm,1)} cm</td><td>${esc(alertReason(a))}</td>
+    <td>${a.ack ? `<span class="pill gray">${esc(a.ack.action.replace(/_/g," "))}</span>` : `<span class="pill blue">Open</span>`}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No alerts recorded.</td></tr>`;
+}
+
+function gauge(p, color){
+  const r=70, c=Math.PI*r, f=Math.max(0,Math.min(1,p));
+  return `<svg width="190" height="110" viewBox="0 0 190 110"><path d="M25 95 A70 70 0 0 1 165 95" fill="none" stroke="#e8eef4" stroke-width="16" stroke-linecap="round"/>
+    <path d="M25 95 A70 70 0 0 1 165 95" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c*f} ${c}"/></svg>`;
+}
+function renderAlertDetail(){
+  const a = S.alerts[S.alertId];
+  if(!a){ $("alertDetail").innerHTML = `<div class="empty">Alert not found.</div>`; return; }
+  const m = meta(a.node), col = STAGE_COLOR[a.level_code||0];
+  const subs = S.nodes[a.node]?.subscribers;
+  const ackBlock = a.ack
+    ? `<div class="kv"><span>Handled</span><span>${esc(a.ack.action.replace(/_/g," "))} · ${fmtDT(a.ack.at)}</span></div>${a.ack.note?`<div class="kv"><span>Note</span><span>${esc(a.ack.note)}</span></div>`:""}`
+    : S.isAdmin
+      ? `<input id="ackNote" placeholder="Optional note (e.g. team dispatched)" style="width:100%;margin-top:12px">
+         <button class="btn primary" data-ack="acknowledged">Acknowledge Alert</button>
+         <button class="btn outline" data-ack="field_team_sent">Send Field Team</button>
+         <button class="btn" data-ack="false_alarm">Mark as False Alarm</button>`
+      : `<div class="hint" style="margin-top:12px">Acknowledging alerts is an operator-only action. Operators: use “Operator log in” in the sidebar.</div>`;
+  $("alertDetail").innerHTML = `
+    <div class="row"><h3>${esc(a.level)} — ${esc(m.river)} ${esc(nodeLabel(a.node))}</h3><span class="pill ${esc(a.level)}" style="margin-left:auto">${esc(a.level)}</span></div>
+    <div class="detail">
+      <div>
+        <div class="gauge">${gauge(a.confidence||0, col)}<div class="val" style="color:${col}">${num((a.confidence||0)*100,1)}%</div><small>Model confidence — ${esc(a.level)} classification</small></div>
+        <div class="kv"><span>Timestamp</span><span>${fmtDT(a.ts)}</span></div>
+        <div class="kv"><span>Water stage</span><span>${num(a.water_level_cm,1)} cm (rate ${num(a.rate_of_rise_cm_s,3)} cm/s)</span></div>
+        <div class="kv"><span>Flow rate</span><span>${num(a.flow_l_min,1)} L/min</span></div>
+        <div class="kv"><span>Rain intensity</span><span>${rainLabel(a.rain_pct)} (${a.rain_pct ?? "—"}%)</span></div>
+        <div class="kv"><span>Soil saturation</span><span>${a.soil_pct ?? "—"}%</span></div>
+        <div class="kv"><span>Contact sensor</span><span>${a.contact_water ? "Water detected" : "Dry"}</span></div>
+        <div class="kv"><span>${a.source==="operator"?"Issued by":"Decision"}</span><span>${esc(alertReason(a))}</span></div>
+      </div>
+      <div class="actions">
+        <div class="hint" style="text-transform:uppercase;letter-spacing:.07em;font-size:10.5px">Action taken</div>
+        <div class="kv"><span>Local action</span><span>${["Green LED","Blinking yellow LED","Yellow LED + beep every 2 s","Red LED + siren"][a.level_code||0]}</span></div>
+        <div class="kv"><span>Network action</span><span>Live on dashboard${subs ? ` · push to ${subs.toLocaleString()} subscribers` : ""}</span></div>
+        <div class="kv"><span>Node</span><span>${esc(m.river)} ${esc(nodeLabel(a.node))}${m.location? ", "+esc(m.location):""}</span></div>
+        <div class="kv"><span>Coordinates</span><span>${m.lat!=null ? num(m.lat,2)+"°N, "+num(m.lng,2)+"°E" : "—"}</span></div>
+        ${ackBlock}
+      </div>
+    </div>`;
+}
+
+function renderHealth(){
+  const ids = nodeIds();
+  $("healthTable").innerHTML = ids.length ? ids.map(id => {
+    const h = S.health[id] || {}, s = nodeStatus(id);
+    let flag = ["OK","OK"];
+    if(s==="Maintenance") flag = ["Maintenance","gray"];
+    else if(s==="Offline") flag = ["Offline","gray"];
+    else if(h.battery_pct!=null && h.battery_pct<20) flag = ["Check battery","amber"];
+    else if(h.rssi && h.rssi < -80) flag = ["Signal issue","red"];
+    else if(h.buffered > 3) flag = ["Catching up","amber"];
+    else if(S.live[id]?.fault) flag = ["Sensor check","amber"];
+    const sig = h.rssi ? `${h.rssi} dBm (${h.rssi>-60?"strong":h.rssi>-75?"good":h.rssi>-85?"weak":"poor"})` : "—";
+    const up = h.uptime_s!=null ? (h.uptime_s>86400 ? Math.floor(h.uptime_s/86400)+" d " : "") + new Date(h.uptime_s*1000).toISOString().substr(11,8) : "—";
+    return `<tr><td>${esc(nodeLabel(id))}</td><td>${h.battery_pct!=null ? h.battery_pct+"%" : esc(h.power||"—")}</td><td>${esc(h.fw||"—")}</td><td>${sig}</td><td>${up}</td>
+      <td>${h.buffered ?? "—"}</td><td>${h.uploads_ok ?? "—"} / ${h.uploads_fail ?? "—"}</td><td>${ago(lastSeen(id))}</td><td><span class="pill ${flag[1]}">${flag[0]}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="9" class="empty">No devices reporting.</td></tr>`;
+}
+
+function renderEvac(){
+  const ids = nodeIds(), dis = S.isAdmin ? "" : "disabled";
+  $("evacEdit").innerHTML = `<table style="margin-top:8px"><thead><tr><th>Node</th><th>Safe place name</th><th>Latitude</th><th>Longitude</th><th></th></tr></thead><tbody>` +
+    ids.map(id => { const m = meta(id);
+      return `<tr data-evac="${esc(id)}"><td>${esc(nodeLabel(id))}</td><td><input ${dis} data-f="safe_name" value="${esc(m.safe_name||"")}" style="width:200px" placeholder="e.g. Hilltop school"></td>
+      <td><input ${dis} data-f="safe_lat" type="number" step="0.0001" value="${m.safe_lat ?? ""}" style="width:110px"></td>
+      <td><input ${dis} data-f="safe_lng" type="number" step="0.0001" value="${m.safe_lng ?? ""}" style="width:110px"></td>
+      <td>${S.isAdmin?`<button class="btn" data-save-evac="${esc(id)}">Save</button>`:""}</td></tr>`; }).join("") + `</tbody></table>`;
+}
+// redraw a block of inputs only when its data changes, so typing is never wiped by live updates
+function renderIfChanged(el, key, fn){ if(el.dataset.sig !== key){ fn(); el.dataset.sig = key; } }
+function renderSettings(){
+  const sig = JSON.stringify([S.nodes, S.isAdmin, nodeIds()]);
+  renderIfChanged($("evacEdit"), sig, renderEvac);
+  if($("nodeEdit").dataset.sig === sig){ renderConn(); return; }
+  $("nodeEdit").dataset.sig = sig;
+  renderConn();
+  renderSettingsTable();
+}
+function renderConn(){
+  $("connInfo").innerHTML = `
+    <div class="kv"><span>Mode</span><span>${S.mode==="demo" ? "Demo (simulated data)" : "Live Firebase Realtime Database"}</span></div>
+    <div class="kv"><span>Database</span><span>${esc(firebaseConfig.databaseURL.replace("https://",""))}</span></div>
+    <div class="kv"><span>Cloud connection</span><span>${S.mode==="demo" ? "—" : S.connected ? "Connected" : "Disconnected"}</span></div>
+    <div class="kv"><span>Signed in as</span><span>${S.user ? esc(S.user.email) + (S.isAdmin ? " (operator)" : " (no operator rights)") : "Public (read-only)"}</span></div>
+    <div class="kv"><span>Demo mode</span><span><a href="?demo=1">open demo</a> · <a href="./">open live</a></span></div>`;
+}
+function renderSettingsTable(){  const ids = nodeIds();
+  $("nodeEdit").innerHTML = `<table style="margin-top:8px"><thead><tr><th>Node</th><th>Name</th><th>River</th><th>Location</th><th>Latitude</th><th>Longitude</th><th>Subscribers</th><th>Watch (cm)</th><th>Warning (cm)</th><th>Danger (cm)</th><th></th></tr></thead><tbody>` +
+    ids.map(id => { const m=meta(id), dis = S.isAdmin ? "" : "disabled";
+      return `<tr data-edit="${esc(id)}"><td>${esc(id)}</td><td><input ${dis} data-f="name" value="${esc(m.name)}" style="width:110px"></td><td><input ${dis} data-f="river" value="${esc(m.river)}" style="width:110px"></td>
+      <td><input ${dis} data-f="location" value="${esc(m.location||"")}" style="width:170px"></td>
+      <td><input ${dis} data-f="lat" type="number" step="0.0001" value="${m.lat ?? ""}" style="width:95px"></td><td><input ${dis} data-f="lng" type="number" step="0.0001" value="${m.lng ?? ""}" style="width:95px"></td>
+      <td><input ${dis} data-f="subscribers" type="number" min="0" value="${m.subscribers ?? ""}" style="width:90px"></td><td><input ${dis} data-f="watch_level_cm" type="number" step="0.1" value="${m.watch_level_cm ?? ""}" style="width:80px"></td><td><input ${dis} data-f="warning_level_cm" type="number" step="0.1" value="${m.warning_level_cm ?? ""}" style="width:80px"></td>
+      <td><input ${dis} data-f="danger_level_cm" type="number" step="0.1" value="${m.danger_level_cm ?? ""}" style="width:80px"></td><td>${S.isAdmin?`<button class="btn" data-save="${esc(id)}">Save</button>`:""}</td></tr>`; }).join("") + `</tbody></table>`;
+}
+
+async function renderReports(){
+  const tb = $("reportTable"); tb.innerHTML = `<tr><td colspan="7" class="empty">Loading…</td></tr>`;
+  const since = now() - 7*86400e3, rows = {};
+  const dayKey = t => new Date(t).toISOString().slice(0,10);
+  for(const id of nodeIds()){
+    const pts = await loadTrend(id, since);
+    for(const p of pts){ const k = dayKey(p.t)+"|"+id; const r = rows[k] ||= {day:dayKey(p.t), node:id, peak:0, rs:0, rn:0, wa:0, w:0, d:0};
+      r.peak = Math.max(r.peak, p.lvl||0); if(p.rain!=null){ r.rs+=p.rain; r.rn++; } }
+  }
+  for(const a of Object.values(S.alerts)){ if(a.ts<since) continue; const k=dayKey(a.ts)+"|"+a.node;
+    const r = rows[k] ||= {day:dayKey(a.ts), node:a.node, peak:a.water_level_cm||0, rs:0, rn:0, wa:0, w:0, d:0};
+    if(a.level_code===1) r.wa++; if(a.level_code===2) r.w++; if(a.level_code===3) r.d++; }
+  const list = Object.values(rows).sort((a,b)=> b.day.localeCompare(a.day) || a.node.localeCompare(b.node));
+  S.report = list;
+  const wd = d => new Date(d+"T12:00:00").toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"});
+  tb.innerHTML = list.length ? list.map(r=>`<tr><td>${wd(r.day)}</td><td>${esc(nodeLabel(r.node))}</td><td>${num(r.peak,1)} cm</td><td>${r.rn?Math.round(r.rs/r.rn)+"%":"—"}</td><td>${r.wa}</td><td>${r.w}</td><td>${r.d}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No data in the last 7 days.</td></tr>`;
+}
+
+function downloadCSV(name, header, rows){
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const csv = [header.join(","), ...rows.map(r=>r.map(q).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = name; a.click();
+}
+$("csvWeekly").onclick = () => downloadCSV("ffews_weekly_report.csv", ["date","node","river","peak_stage_cm","avg_rain_pct","watch","warnings","dangers"],
+  (S.report||[]).map(r=>[r.day, r.node, meta(r.node).river, num(r.peak,2), r.rn?Math.round(r.rs/r.rn):"", r.wa, r.w, r.d]));
+$("csvRaw").onclick = async () => {
+  if(!S.sel) return toast("No node selected");
+  toast("Preparing CSV…");
+  const recs = await loadHistory(S.sel, now()-24*3600e3);
+  const cols = ["ts","water_level_cm","distance_cm","rate_of_rise_cm_s","flow_l_min","rainfall_raw","rain_pct","soil_moisture_raw","soil_pct","contact_raw","contact_water","status","status_code","confidence","reason","fault"];
+  downloadCSV(`ffews_${S.sel}_24h.csv`, ["iso_time", ...cols], recs.map(r=>[new Date(r.ts).toISOString(), ...cols.map(c=>r[c])]));
+};
+
+// ---------------------------------------------------------------------
+//  Navigation & interactions
+// ---------------------------------------------------------------------
+function route(){
+  const h = location.hash.slice(1) || "dashboard";
+  const [v, arg] = h.split("/");
+  S.view = ["dashboard","nodes","alerts","alert","reports","health","settings","control"].includes(v) ? v : "dashboard";
+  S.alertId = arg || null;
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("show", s.id==="v-"+S.view));
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active", a.dataset.v===S.view || (S.view==="alert" && a.dataset.v==="alerts")));
+  if(S.view==="reports") renderReports();
+  render();
+}
+window.addEventListener("hashchange", () => { closeNav(); route(); });
+
+// ---------------------------------------------------------------------
+//  Mobile navigation drawer
+// ---------------------------------------------------------------------
+const drawer = $("drawer"), burger = $("burger"), isSmall = () => matchMedia("(max-width:980px)").matches;
+drawer.querySelectorAll("nav a, .navgroup").forEach((el, i) => el.style.setProperty("--i", i));
+function openNav(){ document.body.classList.add("nav-open"); burger.setAttribute("aria-expanded","true"); burger.setAttribute("aria-label","Close menu"); }
+function closeNav(){ document.body.classList.remove("nav-open"); burger.setAttribute("aria-expanded","false"); burger.setAttribute("aria-label","Open menu"); drawer.style.transform = ""; }
+burger.onclick = () => document.body.classList.contains("nav-open") ? closeNav() : openNav();
+$("scrim").onclick = closeNav;                       // tap the dimmed half -> back to the hamburger
+$("drawerClose").onclick = closeNav;
+drawer.addEventListener("click", e => { if(e.target.closest("nav a") && isSmall()) closeNav(); });
+addEventListener("keydown", e => e.key === "Escape" && closeNav());
+matchMedia("(max-width:980px)").addEventListener("change", e => !e.matches && closeNav());
+// finger-following drag: swipe the open drawer left to close, or swipe in from the left edge to open
+let drag = null;
+addEventListener("touchstart", e => {
+  if(!isSmall()) return; const x = e.touches[0].clientX, open = document.body.classList.contains("nav-open");
+  const t = e.target instanceof Node ? e.target : null;
+  if(open ? (t && (drawer.contains(t) || t.id === "scrim")) || x > drawer.offsetWidth : x < 22) drag = {x0:x, y0:e.touches[0].clientY, open, w:drawer.offsetWidth, dx:0, t:Date.now(), lock:null};
+}, {passive:true});
+addEventListener("touchmove", e => {
+  if(!drag) return; const dx = e.touches[0].clientX - drag.x0, dy = e.touches[0].clientY - drag.y0;
+  if(drag.lock === null && Math.abs(dx) + Math.abs(dy) > 8) drag.lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  if(drag.lock !== "x") return;
+  drag.dx = dx; drawer.classList.add("dragging");
+  const pos = drag.open ? Math.min(0, dx) : Math.min(0, -drag.w + dx);
+  drawer.style.transform = `translateX(${pos}px)`;
+  $("scrim").style.opacity = String(Math.max(0, Math.min(1, 1 + pos / drag.w)));
+  if(!drag.open){ $("scrim").style.pointerEvents = "none"; }
+}, {passive:true});
+addEventListener("touchend", () => {
+  if(!drag) return; drawer.classList.remove("dragging"); drawer.style.transform = ""; $("scrim").style.opacity = ""; $("scrim").style.pointerEvents = "";
+  if(drag.lock === "x"){ const v = drag.dx / Math.max(1, Date.now() - drag.t);
+    if(drag.open) (drag.dx < -drag.w * .3 || v < -.45) ? closeNav() : openNav();
+    else (drag.dx > drag.w * .35 || v > .45) ? openNav() : closeNav(); }
+  drag = null;
+});
+window.addEventListener("resize", ()=> S.view==="dashboard" && drawChart());
+$("nodeSel").onchange = e => { S.sel = e.target.value; subscribeSeries(); render(); };
+$("rangeSeg").onclick = e => { const r = e.target.dataset.r; if(!r) return; S.range = r;
+  document.querySelectorAll("#rangeSeg .btn").forEach(b=>b.classList.toggle("on", b.dataset.r===r)); subscribeSeries(); render(); };
+document.body.addEventListener("click", async e => {
+  const t = e.target.closest("[data-node],[data-alert],[data-open],[data-ack],[data-save],[data-save-evac]"); if(!t) return;
+  if(t.dataset.saveEvac){ saveEvac(t.dataset.saveEvac); return; }
+  if(t.dataset.node || t.dataset.open){ S.sel = t.dataset.node || t.dataset.open; subscribeSeries(); location.hash = "dashboard"; render(); }
+  else if(t.dataset.alert) location.hash = "alert/" + t.dataset.alert;
+  else if(t.dataset.ack) acknowledge(S.alertId, t.dataset.ack, $("ackNote")?.value || "");
+  else if(t.dataset.save) saveNode(t.dataset.save);
+});
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display="none", 3000); }
+
+// ---- alerts to the browser (notification + siren sound) ----
+$("notifyBtn").onclick = async () => {
+  S.notify = !S.notify;
+  if(S.notify && "Notification" in window && Notification.permission==="default") await Notification.requestPermission();
+  if(S.notify) beep(1);
+  $("notifyBtn").classList.toggle("on", S.notify);
+  $("notifyBtn").textContent = S.notify ? "🔔 Alerts on" : "🔔 Enable alerts";
+};
+let audio;
+function beep(times=3){
+  try{ audio ||= new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<times;i++){ const o=audio.createOscillator(), g=audio.createGain(); o.type="square"; o.frequency.value = i%2 ? 660 : 880;
+      g.gain.value=.08; o.connect(g).connect(audio.destination); const t0=audio.currentTime+i*0.45; o.start(t0); o.stop(t0+0.3); } }catch{}
+}
+// notify about NEW operator announcements / manual alerts (not the ones that existed when the page opened)
+let opSeen = null;
+function checkNewOps(){
+  const items = [...Object.entries(S.announcements).filter(([,a]) => a.level==="warning" || a.level==="danger").map(([id,a]) => ["n"+id, `Announcement: ${a.text}`, a.level==="danger"]),
+                 ...Object.entries(S.alerts).filter(([,a]) => a.source==="operator" && a.level_code>=2).map(([id,a]) => ["a"+id, `${a.level.toUpperCase()} (operator) — ${nodeLabel(a.node)}: ${a.message||""}`, a.level_code===3])];
+  if(opSeen === null){ opSeen = new Set(items.map(i => i[0])); return; }
+  for(const [k, msg, danger] of items){ if(opSeen.has(k)) continue; opSeen.add(k); toast(msg);
+    if(S.notify){ beep(danger ? 6 : 2); if("Notification" in window && Notification.permission==="granted") new Notification("FFEWS", {body: msg, tag: "ffews-op"}); } }
+}
+function checkTransitions(){
+  for(const id of Object.keys(S.live)){
+    const st = nodeStatus(id), before = S.prev[id];
+    S.prev[id] = st;
+    if(before===undefined) continue;
+    const rank = {Offline:-1, Maintenance:-1, Normal:0, Watch:1, Warning:2, Danger:3};
+    if(rank[st] > rank[before] && rank[st] >= 1){
+      const msg = `${st.toUpperCase()}: ${meta(id).river} ${nodeLabel(id)} — water stage ${num(S.live[id].water_level_cm,1)} cm`;
+      toast(msg);
+      if(S.notify && rank[st] >= 2){ beep(st==="Danger"?6:2);
+        if("Notification" in window && Notification.permission==="granted") new Notification("Flash flood " + st, {body: msg, tag: "ffews-"+id, requireInteraction: st==="Danger"}); }
+    }
+  }
+}
+
+// ---- operator login ----
+$("authBtn").onclick = async () => {
+  if(S.user){ if(FB) await FB.m.signOut(FB.auth); else { S.user=null; S.isAdmin=false; updateWho(); render(); } return; }
+  $("lErr").textContent = ""; $("loginModal").classList.add("show"); $("lEmail").focus();
+};
+$("lCancel").onclick = () => $("loginModal").classList.remove("show");
+$("lGo").onclick = async () => {
+  if(S.mode==="demo"){ S.user={email:"operator@demo"}; S.isAdmin=true; $("loginModal").classList.remove("show"); updateWho(); render(); return; }
+  try{ await FB.m.signInWithEmailAndPassword(FB.auth, $("lEmail").value.trim(), $("lPass").value); $("loginModal").classList.remove("show"); }
+  catch(err){ $("lErr").textContent = (err.code||"").replace("auth/","").replace(/-/g," ") || "Login failed"; }
+};
+$("lPass").addEventListener("keydown", e=> e.key==="Enter" && $("lGo").click());
+function updateWho(){
+  $("whoName").textContent = S.user ? (S.user.email.split("@")[0] + (S.isAdmin ? " · operator" : "")) : "Public view";
+  $("avatar").textContent = S.user ? S.user.email[0].toUpperCase() : "P";
+  $("authBtn").querySelector("span").textContent = S.user ? "Log out" : "Operator log in";
+}
+
+async function acknowledge(id, action, note){
+  if(!S.isAdmin) return toast("Operators only");
+  if(S.mode==="demo"){ S.alerts[id].ack = {by:"demo", at:now(), action, note}; render(); return toast("Saved (demo)"); }
+  try{ const ack = {by: S.user.uid, at: FB.m.serverTimestamp(), action}; if(note) ack.note = note.slice(0,200);
+    await FB.m.set(FB.m.ref(FB.db, `alerts/${id}/ack`), ack); toast("Alert updated"); }
+  catch(err){ toast("Not allowed: " + err.message); }
+}
+// ---------------------------------------------------------------------
+//  Control Room (operators)
+// ---------------------------------------------------------------------
+let annEditing = null;
+function renderControl(){
+  $("controlLocked").hidden = S.isAdmin; $("controlBody").hidden = !S.isAdmin;
+  if(!S.isAdmin) return;
+  const ids = nodeIds();
+  const opts = ids.map(id => `<option value="${esc(id)}">${esc(nodeLabel(id))} — ${esc(meta(id).river)}</option>`).join("");
+  renderIfChanged($("annNode"), "o" + opts, () => { const v = $("annNode").value; $("annNode").innerHTML = `<option value="all">All nodes</option>` + opts; if(v) $("annNode").value = v; });
+  renderIfChanged($("maNode"), "o" + opts, () => { const v = $("maNode").value || S.sel; $("maNode").innerHTML = opts; if(v) $("maNode").value = v; });
+  const list = Object.entries(S.announcements).map(([id,a]) => ({id, ...a})).sort((a,b)=>b.at-a.at);
+  renderIfChanged($("annList"), JSON.stringify([list, Math.floor(now()/60000)]), () => {
+    $("annList").innerHTML = list.length ? list.map(a => { const live = !a.expires || a.expires > now();
+      return `<div class="ann-row"><span class="pill ${live ? ({info:"blue",watch:"Watch",warning:"Warning",danger:"Danger"})[a.level] : "gray"}">${live ? esc(a.level) : "expired"}</span>
+        <div class="grow">${esc(a.text)}<div class="hint">${fmtDT(a.at)} · ${a.node && a.node!=="all" ? esc(nodeLabel(a.node)) : "all nodes"}${a.expires ? " · until " + fmtDT(a.expires) : ""}</div></div>
+        <button class="btn sm" data-ann-edit="${esc(a.id)}">Edit</button><button class="btn sm" data-ann-del="${esc(a.id)}">Remove</button></div>`; }).join("")
+      : `<div class="hint">No announcements yet.</div>`;
+  });
+  renderIfChanged($("maintTable"), JSON.stringify([ids, ids.map(i => [S.nodes[i]?.maintenance, S.nodes[i]?.maintenance_note])]), () => {
+    $("maintTable").innerHTML = `<table style="margin-top:8px"><thead><tr><th>Node</th><th>Now</th><th>Maintenance</th><th>Note</th><th></th></tr></thead><tbody>` +
+      ids.map(id => { const m = meta(id), st = nodeStatus(id);
+        return `<tr data-maint="${esc(id)}"><td>${esc(nodeLabel(id))} — ${esc(m.river)}</td><td><span class="pill ${st}">${st}</span></td>
+          <td><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="maintenance" ${m.maintenance?"checked":""}> under maintenance</label></td>
+          <td><input data-f="maintenance_note" maxlength="120" value="${esc(m.maintenance_note||"")}" placeholder="e.g. replacing ultrasonic sensor" style="width:240px"></td>
+          <td><button class="btn sm" data-maint-save="${esc(id)}">Save</button></td></tr>`; }).join("") + `</tbody></table>`;
+  });
+}
+const opRef = path => FB.m.ref(FB.db, path);
+async function opWrite(fn, okMsg){
+  if(!S.isAdmin) return toast("Operators only");
+  try{ await fn(); toast(okMsg); render(); } catch(err){ toast("Not saved: " + err.message); }
+}
+function armButton(btn, label){                // tap twice to confirm (no browser dialogs)
+  if(btn.dataset.armed){ clearTimeout(btn._t); btn.dataset.armed = ""; btn.textContent = btn.dataset.label; return true; }
+  btn.dataset.label = btn.textContent; btn.dataset.armed = "1"; btn.textContent = label;
+  btn._t = setTimeout(() => { btn.dataset.armed = ""; btn.textContent = btn.dataset.label; }, 4000); return false;
+}
+$("annPost").onclick = () => {
+  const text = $("annText").value.trim(); if(text.length < 3) return toast("Write a message first");
+  const exp = +$("annExp").value, old = annEditing && S.announcements[annEditing];
+  const at = old ? old.at : now();
+  const data = {text, level:$("annLevel").value, node:$("annNode").value, by: S.user?.uid || "demo"};
+  if(exp) data.expires = at + exp;
+  opWrite(async () => {
+    if(S.mode==="demo"){ S.announcements[annEditing || "a"+Date.now()] = {...data, at}; return; }
+    if(annEditing) await FB.m.set(opRef("announcements/" + annEditing), {...data, at});
+    else await FB.m.push(opRef("announcements"), {...data, at: FB.m.serverTimestamp(), ...(exp ? {expires: now() + exp} : {})});
+  }, annEditing ? "Announcement updated" : "Announcement posted");
+  annEditing = null; $("annText").value = ""; $("annPost").textContent = "Post announcement"; $("annCancel").hidden = true;
+};
+$("annCancel").onclick = () => { annEditing = null; $("annText").value = ""; $("annPost").textContent = "Post announcement"; $("annCancel").hidden = true; };
+$("maSend").onclick = e => {
+  const msg = $("maMsg").value.trim(); if(msg.length < 3) return toast("Write what is happening");
+  const code = +$("maLevel").value, node = $("maNode").value;
+  if(!armButton(e.currentTarget, `Tap again to issue ${STAGES[code]}`)) return;
+  const lvl = S.live[node]?.water_level_cm;
+  const alert = {node, level: STAGES[code], level_code: code, confidence: 1, reason: "OPERATOR", source: "operator", message: msg, by: S.user?.uid || "demo"};
+  if(lvl != null && lvl >= 0 && lvl <= 400) alert.water_level_cm = lvl;
+  opWrite(async () => {
+    if(S.mode==="demo"){ S.alerts["op"+Date.now()] = {...alert, ts: now()}; return; }
+    await FB.m.push(opRef("alerts"), {...alert, ts: FB.m.serverTimestamp()});
+  }, `${STAGES[code]} alert issued for ${nodeLabel(node)}`);
+  $("maMsg").value = "";
+};
+$("nnAdd").onclick = () => {
+  const n = +$("nnNum").value; if(!(n >= 1 && n <= 99)) return toast("Node number must be 1–99");
+  const id = "node" + String(n).padStart(2, "0"); if(S.nodes[id]) return toast(`${nodeLabel(id)} already exists — edit it in Settings`);
+  const d = {name: $("nnName").value.trim() || nodeLabel(id), river: $("nnRiver").value.trim()};
+  if(!d.river) return toast("Enter the river name");
+  const loc = $("nnLoc").value.trim(); if(loc) d.location = loc;
+  for(const [k, el] of [["lat","nnLat"],["lng","nnLng"],["watch_level_cm","nnW1"],["warning_level_cm","nnW2"],["danger_level_cm","nnW3"]]){ const v = $(el).value.trim(); if(v !== "") d[k] = +v; }
+  if(d.watch_level_cm >= d.warning_level_cm || d.warning_level_cm >= d.danger_level_cm) return toast("Thresholds must increase: Watch < Warning < Danger");
+  opWrite(async () => { if(S.mode==="demo"){ S.nodes[id] = d; return; } await FB.m.set(opRef("nodes/" + id), d); }, `${nodeLabel(id)} added`);
+  ["nnNum","nnName","nnRiver","nnLoc","nnLat","nnLng"].forEach(k => $(k).value = "");
+};
+document.body.addEventListener("click", e => {
+  const ed = e.target.closest("[data-ann-edit]"), del = e.target.closest("[data-ann-del]"), ms = e.target.closest("[data-maint-save]");
+  if(ed){ const a = S.announcements[annEditing = ed.dataset.annEdit]; $("annText").value = a.text; $("annLevel").value = a.level; $("annNode").value = a.node || "all";
+    $("annPost").textContent = "Save changes"; $("annCancel").hidden = false; $("annText").focus(); }
+  if(del){ if(!armButton(del, "Tap to confirm")) return; const id = del.dataset.annDel;
+    opWrite(async () => { if(S.mode==="demo"){ delete S.announcements[id]; return; } await FB.m.remove(opRef("announcements/" + id)); }, "Announcement removed"); }
+  if(ms){ const id = ms.dataset.maintSave, row = ms.closest("tr");
+    const on = row.querySelector('[data-f="maintenance"]').checked, note = row.querySelector('[data-f="maintenance_note"]').value.trim();
+    const upd = {maintenance: on || null, maintenance_note: on && note ? note : null};
+    opWrite(async () => { if(S.mode==="demo"){ Object.assign(S.nodes[id], upd); if(!on){ delete S.nodes[id].maintenance; delete S.nodes[id].maintenance_note; } return; }
+      await FB.m.update(opRef("nodes/" + id), upd); }, on ? `${nodeLabel(id)} set to maintenance` : `${nodeLabel(id)} back in service`); }
+});
+
+async function saveEvac(id){
+  const row = document.querySelector(`tr[data-evac="${CSS.escape(id)}"]`), upd = {};
+  for(const i of row.querySelectorAll("input[data-f]")){ const v = i.value.trim(); upd[i.dataset.f] = v==="" ? null : (i.type==="number" ? +v : v); }
+  if((upd.safe_lat==null) !== (upd.safe_lng==null)) return toast("Enter both latitude and longitude");
+  if(S.mode==="demo"){ Object.assign(S.nodes[id] ||= {}, upd); render(); return toast("Saved (demo)"); }
+  try{ await FB.m.update(FB.m.ref(FB.db, "nodes/"+id), upd); toast("Evacuation point saved"); } catch(err){ toast("Not allowed: " + err.message); }
+}
+async function saveNode(id){
+  const row = document.querySelector(`tr[data-edit="${CSS.escape(id)}"]`), upd = {};
+  row.querySelectorAll("input[data-f]").forEach(i => { const v=i.value.trim(); if(v==="") return; upd[i.dataset.f] = i.type==="number" ? +v : v; });
+  if(S.mode==="demo"){ Object.assign(S.nodes[id] ||= {}, upd); render(); return toast("Saved (demo)"); }
+  try{ await FB.m.update(FB.m.ref(FB.db, "nodes/"+id), upd); toast("Saved"); } catch(err){ toast("Not allowed: " + err.message); }
+}
+
+// ---------------------------------------------------------------------
+//  Data sources: Firebase (live) or simulator (demo)
+// ---------------------------------------------------------------------
+async function loadTrend(id, since){
+  if(S.mode==="demo") return Demo.series(id, since, now(), 60e3);
+  const m = FB.m, q = m.query(m.ref(FB.db, `trend/${id}`), m.orderByKey(), m.startAt(String(Math.floor(since/60e3))));
+  const snap = await m.get(q), out = [];
+  snap.forEach(c => { const v=c.val(); out.push({t:+c.key*60e3, lvl:v.lvl_max, rain:v.rain_pct}); });
+  return out;
+}
+async function loadHistory(id, since){
+  if(S.mode==="demo") return Demo.series(id, since, now(), 7e3).map(p=>({ts:p.t, water_level_cm:p.lvl, rain_pct:p.rain, status: p.lvl>170?"Danger":p.lvl>120?"Warning":p.lvl>80?"Watch":"Normal"}));
+  const m = FB.m, q = m.query(m.ref(FB.db, `history/${id}`), m.orderByChild("ts"), m.startAt(since));
+  const snap = await m.get(q), out = []; snap.forEach(c => { out.push(c.val()); }); return out;
+}
+function subscribeSeries(){
+  if(seriesUnsub){ seriesUnsub(); seriesUnsub = null; }
+  S.series = [];
+  if(!S.sel) return;
+  const id = S.sel, since = now() - RANGES[S.range];
+  if(S.mode==="demo"){ S.series = Demo.series(id, since, now(), S.range==="30m" ? 7e3 : 60e3); return; }
+  const m = FB.m;
+  if(S.range==="30m"){
+    const q = m.query(m.ref(FB.db, `history/${id}`), m.orderByChild("ts"), m.startAt(since));
+    seriesUnsub = m.onValue(q, snap => { const out=[]; snap.forEach(c => { const v=c.val(); out.push({t:v.ts, lvl:v.water_level_cm, rain:v.rain_pct}); }); S.series = out; render(); });
+  } else {
+    const q = m.query(m.ref(FB.db, `trend/${id}`), m.orderByKey(), m.startAt(String(Math.floor(since/60e3))));
+    seriesUnsub = m.onValue(q, snap => { const out=[]; snap.forEach(c => { const v=c.val(); out.push({t:+c.key*60e3, lvl:v.lvl_max, rain:v.rain_pct}); }); S.series = out; render(); });
+  }
+}
+// slide the time window forward every 5 minutes
+setInterval(()=> S.sel && subscribeSeries(), 5*60e3);
+
+async function startFirebase(){
+  const [app, db, auth] = await Promise.all([import(SDK+"firebase-app.js"), import(SDK+"firebase-database.js"), import(SDK+"firebase-auth.js")]);
+  const a = app.initializeApp(firebaseConfig);
+  FB = {db: db.getDatabase(a), auth: auth.getAuth(a), m: {...db, ...auth}};
+  const {ref, onValue, query, orderByChild, limitToLast, get} = FB.m;
+  onValue(ref(FB.db, ".info/connected"), s => { S.connected = !!s.val(); render(); });
+  onValue(ref(FB.db, ".info/serverTimeOffset"), s => { S.offset = s.val() || 0; });
+  const watch = (path, key) => onValue(ref(FB.db, path), s => { S[key] = s.val() || {}; if(key==="live") checkTransitions(); render(); },
+    err => { console.warn(path, err.message); toast(`Cannot read /${path}: ${err.message}. Publish database.rules.json.`); });
+  watch("nodes","nodes"); watch("live","live"); watch("health","health");
+  onValue(query(ref(FB.db, "announcements"), orderByChild("at"), limitToLast(50)), s => { S.announcements = s.val() || {}; checkNewOps(); render(); }, ()=>{});
+  onValue(query(ref(FB.db, "alerts"), orderByChild("ts"), limitToLast(200)), s => { S.alerts = s.val() || {}; checkNewOps(); render(); },
+    err => console.warn("alerts", err.message));
+  FB.m.onAuthStateChanged(FB.auth, async u => {
+    S.user = u; S.isAdmin = false;
+    if(u){ try{ S.isAdmin = (await get(ref(FB.db, `admins/${u.uid}`))).val() === true; }catch{} if(!S.isAdmin) toast("Logged in, but this account is not in /admins"); }
+    updateWho(); render();
+  });
+}
+
+// ---- demo simulator: 4 nodes shaped like the report's Figure 7 ----
+const Demo = {
+  nodes: {
+    node01:{name:"Node 01", river:"Bhotekoshi", location:"Upper Bridge", lat:27.99, lng:85.86, watch_level_cm:80, warning_level_cm:120, danger_level_cm:170, subscribers:860},
+    node02:{name:"Node 02", river:"Trishuli", location:"Betrawati", lat:27.97, lng:85.18, watch_level_cm:70, warning_level_cm:110, danger_level_cm:150, subscribers:540},
+    node03:{name:"Node 03", river:"Bhotekoshi", location:"Lower Village", lat:27.98, lng:85.85, watch_level_cm:80, warning_level_cm:120, danger_level_cm:170, subscribers:1240, safe_name:"Lower Village School (hilltop)", safe_lat:27.985, safe_lng:85.858},
+    node04:{name:"Node 04", river:"Lhende Khola", location:"Timure", lat:28.29, lng:85.38, watch_level_cm:70, warning_level_cm:110, danger_level_cm:160, subscribers:310},
+  },
+  t0: Date.now(),
+  level(id, t){ const m=(t-this.t0)/60e3, w=Math.sin(t/9e5)*3, n=Math.sin(t/7e3+id.length)*0.6;
+    if(id==="node03"){ const x = m+40; return Math.max(38, 38 + 150/(1+Math.exp(-(x-22)/5)) + w + n); }   // surge over ~40 min
+    if(id==="node02") return 82 + 16/(1+Math.exp(-(m+20)/6)) + w + n;
+    if(id==="node04") return 31 + w*0.5 + n; return 42 + w + n; },
+  rain(id, t){ const m=(t-this.t0)/60e3; if(id==="node03") return Math.min(95, 20 + 70/(1+Math.exp(-(m+55)/6)) + Math.sin(t/4e4)*5);
+    if(id==="node02") return 55 + Math.sin(t/6e4)*10; return 8 + Math.max(0, Math.sin(t/8e5)*10); },
+  series(id, since, until, step){ const out=[]; for(let t=since; t<=until; t+=step) out.push({t, lvl:+this.level(id,t).toFixed(1), rain:Math.round(this.rain(id,t))}); return out; },
+  tick(){
+    const t = Date.now();
+    for(const id of Object.keys(this.nodes)){
+      const m = this.nodes[id], lvl = this.level(id,t), r10 = lvl - this.level(id, t-600e3), rate = (lvl - this.level(id, t-3000))/3;
+      const code = lvl>=m.danger_level_cm ? 3 : lvl>=m.warning_level_cm ? 2 : lvl>=m.watch_level_cm ? 1 : 0, rain = Math.round(this.rain(id,t));
+      const soil = id==="node03" ? 91 : id==="node02" ? 78 : 45;
+      S.live[id] = {water_level_cm:+lvl.toFixed(1), rise_10min_cm:+r10.toFixed(1), rate_of_rise_cm_s:+rate.toFixed(3),
+        flow_l_min: +(id==="node03" ? 48+r10*0.6 : 12+lvl/20).toFixed(1), rainfall_raw: Math.round(4095-rain*29), rain_pct:rain,
+        soil_moisture_raw: Math.round(2800-soil*15.5), soil_pct:soil, contact_water: code>0, status:STAGES[code], status_code:code,
+        confidence: [0.95, 0.88, 0.82, 0.914][code], reason: "DT", fault:"", ts:t};
+      for(let c=1; c<=code; c++) if(!Object.values(S.alerts).some(a=>a.node===id && a.level_code===c)){
+        const back = (code-c)*9*60e3;
+        S.alerts["demo"+id+c] = {node:id, level:STAGES[c], level_code:c, confidence:[0,0.88,0.82,0.914][c], reason:"DT",
+          water_level_cm:+this.level(id,t-back).toFixed(1), rate_of_rise_cm_s:rate, flow_l_min:S.live[id].flow_l_min, rain_pct:rain, soil_pct:soil, contact_water:true, ts:t-back};
+      }
+      S.health[id] = {fw: id==="node03"?"2.0.0-mpy":"2.0.1-mpy", rssi: id==="node03"?-84:id==="node02"?-71:-58, uptime_s: Math.round((t-this.t0)/1000)+86400*3,
+        buffered: 0, uploads_ok: Math.round((t-this.t0)/7000)+37000, uploads_fail: id==="node03"?41:3, power:"USB",
+        battery_pct: {node01:88,node02:15,node03:74,node04:92}[id], last_seen:t};
+    }
+    S.alerts.demoOld = {node:"node03", level:"Warning", level_code:2, confidence:0.81, reason:"RISING", water_level_cm:112, rate_of_rise_cm_s:0.05, flow_l_min:30, rain_pct:62, soil_pct:84, contact_water:true, ts:t-2*86400e3, ack:{by:"demo", at:t-2*86400e3+600e3, action:"acknowledged"}};
+    if(S.range==="30m" && S.sel) S.series.push({t, lvl:S.live[S.sel].water_level_cm, rain:S.live[S.sel].rain_pct});
+    checkTransitions(); render();
+  },
+  start(){ S.mode="demo"; S.connected=true; S.nodes = structuredClone(this.nodes);
+    S.announcements = {demoAnn: {text:"Evacuation drill at Lower Village School today at 4 PM. Bring your family and walk the hill route.", level:"info", node:"all", at: Date.now()-20*60e3, by:"demo"}}; $("demoTag").hidden=false; S.sel="node03"; this.tick(); subscribeSeries(); setInterval(()=>this.tick(), 7000); },
+};
+
+// ---------------------------------------------------------------------
+//  Boot
+// ---------------------------------------------------------------------
+setInterval(()=>{ if(S.view==="dashboard") { renderHeader(); } }, 1000);       // "last synced" ticker
+setInterval(()=>{ checkTransitions(); render(); }, 5000);                           // offline detection
+route();
+const wantDemo = new URLSearchParams(location.search).has("demo");
+if(wantDemo) Demo.start();
+else startFirebase().catch(err => { console.error(err); toast("Could not reach Firebase — showing demo data"); Demo.start(); });
+</script>
+</body>
+</html>

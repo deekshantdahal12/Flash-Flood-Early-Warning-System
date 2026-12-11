@@ -1,0 +1,22 @@
+{
+  "nodes": {
+    "node01": {
+      "name": "Node 01",
+      "river": "Bhotekoshi",
+      "location": "Prototype riverbed model - Lower Village",
+      "lat": 27.98,
+      "lng": 85.85,
+      "baseline_cm": 23.44,
+      "subscribers": 0,
+      "watch_level_cm": 1,
+      "warning_level_cm": 3,
+      "danger_level_cm": 5
+    }
+  },
+  "devices": {
+    "egpV0jGTcwSLDW5RDBPaxiIO6Uh2": "node01"
+  },
+  "admins": {
+    "egpV0jGTcwSLDW5RDBPaxiIO6Uh2": true
+  }
+}

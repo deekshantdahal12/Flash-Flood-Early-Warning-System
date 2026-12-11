@@ -1,0 +1,386 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "devices": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.isString() && newData.val().matches(/^node[0-9]{2}$/)"
+      }
+    },
+    "nodes": {
+      ".read": true,
+      "$nodeId": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "$nodeId.matches(/^node[0-9]{2}$/) && newData.hasChildren(['name','river'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "river": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "location": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "baseline_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "watch_level_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "warning_level_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "danger_level_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "subscribers": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "safe_name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "safe_lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "safe_lng": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "maintenance": {
+          ".validate": "newData.isBoolean()"
+        },
+        "maintenance_note": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "live": {
+      ".read": true,
+      "$nodeId": {
+        ".write": "auth != null && root.child('devices').child(auth.uid).val() === $nodeId",
+        ".validate": "newData.hasChildren(['water_level_cm','status','status_code','confidence','ts']) && (!data.child('water_level_cm').exists() || (newData.child('water_level_cm').val() - data.child('water_level_cm').val() <= 200 && data.child('water_level_cm').val() - newData.child('water_level_cm').val() <= 200))",
+        "water_level_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 400"
+        },
+        "distance_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 450"
+        },
+        "rate_of_rise_cm_s": {
+          ".validate": "newData.isNumber() && newData.val() >= -50 && newData.val() <= 50"
+        },
+        "flow_l_min": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+        },
+        "rainfall_raw": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+        },
+        "rain_pct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "soil_moisture_raw": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+        },
+        "soil_pct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "contact_raw": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+        },
+        "contact_water": {
+          ".validate": "newData.isBoolean()"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().matches(/^(Normal|Watch|Warning|Danger)$/)"
+        },
+        "status_code": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        },
+        "confidence": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "reason": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "fault": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "seq": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 120000 && newData.val() >= now - 172800000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "history": {
+      ".read": true,
+      "$nodeId": {
+        ".indexOn": [
+          "ts"
+        ],
+        "$id": {
+          ".write": "auth != null && root.child('devices').child(auth.uid).val() === $nodeId",
+          ".validate": "newData.hasChildren(['water_level_cm','status','status_code','confidence','ts'])",
+          "water_level_cm": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 400"
+          },
+          "distance_cm": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 450"
+          },
+          "rate_of_rise_cm_s": {
+            ".validate": "newData.isNumber() && newData.val() >= -50 && newData.val() <= 50"
+          },
+          "flow_l_min": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+          },
+          "rainfall_raw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+          },
+          "rain_pct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "soil_moisture_raw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+          },
+          "soil_pct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "contact_raw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095"
+          },
+          "contact_water": {
+            ".validate": "newData.isBoolean()"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val().matches(/^(Normal|Watch|Warning|Danger)$/)"
+          },
+          "status_code": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "confidence": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "reason": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "fault": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "seq": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 120000 && newData.val() >= now - 172800000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "trend": {
+      ".read": true,
+      "$nodeId": {
+        "$minute": {
+          ".write": "auth != null && root.child('devices').child(auth.uid).val() === $nodeId",
+          ".validate": "$minute.matches(/^[0-9]{8}$/) && newData.hasChildren(['lvl_max','status_max'])",
+          "lvl_avg": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 400"
+          },
+          "lvl_max": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 400"
+          },
+          "rain_pct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "soil_pct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "flow_max": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+          },
+          "rate_max": {
+            ".validate": "newData.isNumber() && newData.val() >= -50 && newData.val() <= 50"
+          },
+          "status_max": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "health": {
+      ".read": true,
+      "$nodeId": {
+        ".write": "auth != null && root.child('devices').child(auth.uid).val() === $nodeId",
+        "fw": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "rssi": {
+          ".validate": "newData.isNumber() && newData.val() >= -127 && newData.val() <= 0"
+        },
+        "uptime_s": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000000"
+        },
+        "heap_free": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+        },
+        "buffered": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        },
+        "uploads_ok": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000000"
+        },
+        "uploads_fail": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000000"
+        },
+        "wifi_reconnects": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000000"
+        },
+        "power": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "battery_pct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "last_seen": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 120000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "announcements": {
+      ".read": true,
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['text','level','at','by'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().length >= 3"
+        },
+        "level": {
+          ".validate": "newData.isString() && newData.val().matches(/^(info|watch|warning|danger)$/)"
+        },
+        "node": {
+          ".validate": "newData.isString() && newData.val().matches(/^(all|node[0-9]{2})$/)"
+        },
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "expires": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4102444800000"
+        },
+        "by": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "alerts": {
+      ".read": true,
+      ".indexOn": [
+        "ts",
+        "node"
+      ],
+      "$alertId": {
+        ".write": "!data.exists() && newData.exists() && ((auth != null && root.child('devices').child(auth.uid).val() === newData.child('node').val()) || (auth != null && root.child('admins').child(auth.uid).val() === true && newData.child('source').val() === 'operator' && newData.child('by').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['node','level','level_code','ts'])",
+        "node": {
+          ".validate": "newData.isString() && newData.val().length <= 10 && newData.val().matches(/^node[0-9]{2}$/)"
+        },
+        "level": {
+          ".validate": "newData.isString() && newData.val().matches(/^(Normal|Watch|Warning|Danger)$/)"
+        },
+        "level_code": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        },
+        "confidence": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "reason": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "water_level_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 400"
+        },
+        "rate_of_rise_cm_s": {
+          ".validate": "newData.isNumber() && newData.val() >= -50 && newData.val() <= 50"
+        },
+        "flow_l_min": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+        },
+        "rain_pct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "soil_pct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "contact_water": {
+          ".validate": "newData.isBoolean()"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 120000 && newData.val() >= now - 172800000"
+        },
+        "source": {
+          ".validate": "newData.isString() && newData.val() === 'operator'"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "by": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "ack": {
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['by','at','action'])",
+          "by": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "action": {
+            ".validate": "newData.isString() && newData.val().matches(/^(acknowledged|field_team_sent|false_alarm)$/)"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
